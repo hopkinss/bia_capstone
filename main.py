@@ -59,20 +59,14 @@ def find_similar_examples(query_text: str, num_neighbors: int = 2) -> str:
 
 
 def generate_qmd_from_r(
-    r_blob_name: str,
-    test_blob_name: str | None = None,
+    r_blob_name: str
 ) -> str:
-    """Generate a .qmd file from an R source file and optional unit test file."""
+    """Generate a .qmd file from an R source file."""
     client = gcs.Client(project=settings.gcp_project_id)
     bucket = client.bucket(settings.gcs_bucket_name)
 
     # Read R source
     r_code = bucket.blob(r_blob_name).download_as_text()
-
-    # Read unit tests if provided
-    test_code = ""
-    if test_blob_name:
-        test_code = bucket.blob(test_blob_name).download_as_text()
 
     # Optional: Find similar styles from existing docs
     context_examples = find_similar_examples(r_code)
@@ -85,7 +79,7 @@ def generate_qmd_from_r(
     {context_examples}
     
     Task:
-    - Take the following R source code and its corresponding unit tests.
+    - Take the following R source code.
     - Generate a Quarto (.qmd) document that includes follwoing sections:
       - Description
       - Parameters and Arguments (Columns : Parameter	Description	Valid Values	Default) in markdown format
@@ -93,11 +87,20 @@ def generate_qmd_from_r(
       - Examples - Only include example function calls . DOnt include any additional r code 
       - Uses clear headings and sections
       - Use the YAML from the example qmd that are in the src_files area 
+    - DO NOT wrap the entire response in markdown code blocks (e.g., avoid using ```qmd ... ```). Return the raw Quarto content.
    
+    R Source Code:
+    {r_code}
     """
 
     response = model.generate_content(prompt)
-    qmd_text = response.text
+    qmd_text = response.text.strip()
+
+    # Strip markdown code blocks if the model wrapped the result despite instructions
+    lines = qmd_text.splitlines()
+    if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].startswith("```"):
+        # Remove the first line (the fence/language tag) and the last line (closing fence)
+        qmd_text = "\n".join(lines[1:-1]).strip()
 
     # Save QMD next to src_files
     qmd_blob_name = f"{_SOURCE_PREFIX}/{Path(r_blob_name).stem}.qmd"
@@ -143,7 +146,7 @@ def list_qmd_files() -> list[str]:
     client = gcs.Client(project=settings.gcp_project_id)
     bucket = client.bucket(settings.gcs_bucket_name)
     blobs = bucket.list_blobs(prefix=_SOURCE_PREFIX)
-    return [blob.name for blob in blobs if blob.name.endswith(".qmd")]
+    return [blob.name for blob in blobs if blob.name.endswith(".qmd") and Path(blob.name).name.startswith("func_spi_")]
 
 
 def save_embeddings_to_gcs(records: list[dict]):
@@ -218,12 +221,11 @@ def build_index_from_gcs():
 
 
 def run_pipeline_for_new_r(
-    r_blob_name: str,
-    test_blob_name: str | None = None,
+    r_blob_name: str
 ):
-    """Full pipeline: R + tests → QMD → embeddings → index."""
+    """Full pipeline: R → QMD → embeddings → index."""
     print("Step 0: Generating QMD from R...")
-    generate_qmd_from_r(r_blob_name, test_blob_name)
+    generate_qmd_from_r(r_blob_name)
 
     print("Step 1–4: Building index from GCS...")
     build_index_from_gcs()
