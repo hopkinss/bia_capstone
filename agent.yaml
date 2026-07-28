@@ -1,0 +1,4 @@
+# agent.yaml
+name: r_doc_agent
+description: Agent for document processing and retrieval
+entry_point: main.py
