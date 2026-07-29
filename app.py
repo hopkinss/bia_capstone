@@ -21,7 +21,7 @@ HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html>
 <head>
-    <title>R Documentation Agent</title>
+    <title>R Function Documentation Generation Agent</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css">
@@ -42,8 +42,23 @@ HTML_TEMPLATE = """
         }
     </style>
 </head>
-<body class="container mt-5">
-    <div class="row">
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('upload_page') }}">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Pfizer_logo.svg" alt="Pfizer" style="height: 32px;" class="me-2">
+                <span class="fw-bold">R Function Documentation Generation Agent</span>
+            </a>
+            <div class="navbar-nav ms-auto">
+                
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('upload_page') }}"><i style="padding-right: 5px;" class="fa fa-home"></i>Home</a>
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('about_page') }}"><i style="padding-right: 5px;" class="fa fa-circle-info"></i>About</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row">
         <div class="col-md-5">
             <form id="gen-form" method="post" enctype="multipart/form-data" class="card p-4 shadow-sm mb-4">
                 <div class="mb-3">
@@ -100,6 +115,7 @@ HTML_TEMPLATE = """
                 </div>
             </div>
         </div>
+    </div>
     </div>
 
     <script>
@@ -161,6 +177,107 @@ def upload_page():
 
     qmd_files = list_qmd_files()
     return render_template_string(HTML_TEMPLATE, message=message, qmd_files=qmd_files, qmd_content=qmd_content)
+
+ABOUT_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About - R Function Documentation Generation Agent</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('upload_page') }}">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Pfizer_logo.svg" alt="Pfizer" style="height: 32px;" class="me-2">
+                <span class="fw-bold">R Function Documentation Generation Agent</span>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('upload_page') }}"><i style="padding-right: 5px;" class="fa fa-home"></i>Home</a>
+                <a style="color: aliceblue;" class="nav-link active" href="{{ url_for('about_page') }}"><i style="padding-right: 5px;" class="fa fa-circle-info"></i>About</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card p-5 shadow-sm">
+            <h1 class="mb-4"><i class="fa-solid fa-circle-info text-primary me-2"></i>About the Project</h1>
+            
+            <section class="mb-5">
+                <h3><i class="fa-solid fa-gears me-2"></i>Application Design</h3>
+                <p>The <strong>R Function Documentation Generation Agent</strong> is designed to bridge the gap between complex R source code and high-quality, standardized technical documentation. By automating the extraction of function logic and translating it into structured formats, we reduce the burden on developers while improving codebase maintainability.</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5>Workflow</h5>
+                        <ul class="text-muted">
+                            <li><strong>Source Ingestion:</strong> R files are uploaded and stored securely in Google Cloud Storage.</li>
+                            <li><strong>AI Documentation:</strong> Gemini 2.5 Flash analyzes the code to generate Description, Parameters, Return Values, and Examples.</li>
+                            <li><strong>RAG Integration:</strong> Optional Vector Search allows the agent to retrieve and mimic existing organizational documentation styles.</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Technologies</h5>
+                        <ul class="text-muted">
+                            <li><strong>AI Engine:</strong> Vertex AI (Gemini 2.5 Flash)</li>
+                            <li><strong>Vector Database:</strong> Vertex AI Vector Search (Matching Engine)</li>
+                            <li><strong>Backend:</strong> Python / Flask</li>
+                            <li><strong>Infrastructure:</strong> Google Cloud Platform (GCS, AI Platform)</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-5">
+                <h3><i class="fa-brands fa-github me-2"></i>Source Code</h3>
+                <p>The project is open source and available on GitHub. We welcome contributions and feedback.</p>
+                <a href="https://github.com/hopkinss/bia_capstone" target="_blank" class="btn btn-outline-dark">
+                    <i class="fa-brands fa-github me-2"></i>View Repository on GitHub
+                </a>
+            </section>
+
+            <section>
+                <h3><i class="fa-solid fa-users me-2"></i>The Team</h3>
+                <div class="border rounded p-4 bg-light">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fa-solid fa-user-tie text-secondary me-2 fs-4"></i>
+                                <h5 class="mb-0">Aditya Tella</h5>
+                            </div>
+                            <p class="text-muted mb-1 small">Senior Principal Statistical Programmer</p>
+                            <a href="mailto:aditya.tella@pfizer.com" class="small text-decoration-none"><i class="fa-solid fa-envelope me-1"></i>aditya.tella@pfizer.com</a>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fa-solid fa-user-tie text-secondary me-2 fs-4"></i>
+                                <h5 class="mb-0">Shawn Hopkins</h5>
+                            </div>
+                            <p class="text-muted mb-1 small">Senior Manager, Senior Statistical Data Sciences Lead</p>
+                            <a href="mailto:shawn.hopkins@pfizer.com" class="small text-decoration-none"><i class="fa-solid fa-envelope me-1"></i>shawn.hopkins@pfizer.com</a>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fa-solid fa-user-tie text-secondary me-2 fs-4"></i>
+                                <h5 class="mb-0">Michael Lantigua</h5>
+                            </div>
+                            <p class="text-muted mb-1 small">Manager GBS HR Data & Records Retention</p>
+                            <a href="mailto:michael.lantigua@pfizer.com" class="small text-decoration-none"><i class="fa-solid fa-envelope me-1"></i>michael.lantigua@pfizer.com</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>
+"""
+
+@app.route('/about')
+def about_page():
+    return render_template_string(ABOUT_TEMPLATE)
 
 @app.route('/download/<path:filename>')
 def download_file(filename):
