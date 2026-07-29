@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
                 </div>
                 <div class="mb-3 form-check">
                     <input type="checkbox" name="run_indexing" class="form-check-input" id="indexCheck">
-                    <label class="form-check-label" for="indexCheck">Update Vector Search Index <br><small class="text-muted">Warning: slow, 30+ mins</small></label>
+                    <label class="form-check-label" for="indexCheck">Update Vector Search Index</label>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">
                     <i class="fa-solid fa-file-code me-2"></i>Generate Documentation
