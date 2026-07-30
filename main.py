@@ -15,6 +15,8 @@ from vertexai.generative_models import GenerativeModel
 import vertexai
 
 
+
+
 class Settings(BaseSettings):
     gcp_project_id: str = "r-doc-gen"
     gcp_location: str = "us-central1"
@@ -34,7 +36,8 @@ _DATA_BLOB = f"{_EMBEDDINGS_ROOT}/data/embeddings.json"
 _METADATA_BLOB = f"{_EMBEDDINGS_ROOT}/metadata.jsonl"
 
 
-def find_similar_examples(query_text: str, num_neighbors: int = 2) -> str:
+
+def find_similar_examples(query_text: str, num_neighbors: int = 10) -> str:
     """Search the Vector Index for similar QMD examples to use as context."""
     try:
         model = TextEmbeddingModel.from_pretrained(settings.embedding_model)
@@ -44,19 +47,66 @@ def find_similar_examples(query_text: str, num_neighbors: int = 2) -> str:
         # In a real scenario, you'd store/lookup the endpoint ID
         endpoints = aiplatform.MatchingEngineIndexEndpoint.list(filter='display_name="r-doc-rag-endpoint"')
         if not endpoints:
-            return ""
+            print("No Index Endpoint found with name 'r-doc-rag-endpoint'.")
+            return "Note: Vector Search Index not found. Please run the indexing pipeline first."
         
-        response = endpoints[0].find_neighbors(
+        # Re-instantiate the endpoint object by resource name to ensure the internal public match client is initialized.
+        endpoint = aiplatform.MatchingEngineIndexEndpoint(endpoints[0].resource_name)
+        if not endpoint.deployed_indexes:
+            print(f"Endpoint {endpoint.display_name} has no deployed indexes.")
+            return "Note: No index is currently deployed to the endpoint."
+
+        # Dynamically get the ID of the first deployed index on this endpoint
+        active_deployed_id = endpoint.deployed_indexes[0].id
+        print(f"Querying deployed index: {active_deployed_id}")
+
+        response = endpoint.find_neighbors(
             queries=[query_emb],
-            deployed_index_id="r_doc_rag_index_deployed",
-            neighbor_count=num_neighbors
+            deployed_index_id=active_deployed_id,
+            num_neighbors=num_neighbors
         )
-        # Note: In a full implementation, you would fetch the 'content' from GCS 
-        # using the IDs returned in the response.
-        return "Refer to existing documentation style for consistency."
-    except Exception:
+
+        # Retrieve the actual content for the neighbors
+        # In a production app, you'd use a database. Here we peek at the metadata.jsonl in GCS.
+        client = gcs.Client(project=settings.gcp_project_id)
+        bucket = client.bucket(settings.gcs_bucket_name)
+        
+        blob = bucket.blob(_METADATA_BLOB)
+        if not blob.exists():
+            return "Note: Metadata file not found in GCS. Index might be out of sync."
+            
+        metadata_str = blob.download_as_text()
+        
+        context_parts = []
+        neighbor_ids = [n.id for n in response[0]]
+        
+        for line in metadata_str.splitlines():
+            record = json.loads(line)
+            if record["id"] in neighbor_ids:
+                context_parts.append(f"Document: {record.get('document_name', record['filename'])}\nContent: {record['content']}")
+
+        return "\n\n".join(context_parts) if context_parts else "No relevant context found."
+    except Exception as e:
+        print(f"Error finding neighbors: {e}")
         return ""
 
+    
+def chat_with_docs(question: str) -> str:
+    """Answers a user question by retrieving context from the vector index."""
+    context = find_similar_examples(question)
+    model = GenerativeModel(settings.generative_model)
+    
+    prompt = f"""
+    You are a technical assistant for R documentation. Use the following context to answer the user's question.
+    Please provide the answer in clear Markdown format, using headers, lists, and code blocks where appropriate.
+
+    Context:
+    {context}
+    
+    User Question: {question}
+    """
+    response = model.generate_content(prompt)
+    return response.text
 
 def generate_qmd_from_r(
     r_blob_name: str

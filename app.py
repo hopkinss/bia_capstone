@@ -8,7 +8,7 @@ from google.cloud import aiplatform
 
 # Import your existing logic and settings
 from main import (
-    settings, generate_qmd_from_r, run_pipeline_for_new_r, list_qmd_files, _SOURCE_PREFIX
+    settings, generate_qmd_from_r, run_pipeline_for_new_r, list_qmd_files, chat_with_docs, _SOURCE_PREFIX
 )
 
 app = Flask(__name__)
@@ -52,6 +52,7 @@ HTML_TEMPLATE = r"""
             <div class="navbar-nav ms-auto">
                 
                 <a style="color: aliceblue;" class="nav-link" href="{{ url_for('upload_page') }}"><i style="padding-right: 5px;" class="fa fa-home"></i>Home</a>
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('chat_page') }}"><i style="padding-right: 5px;" class="fa-solid fa-robot"></i>Chat</a>
                 <a style="color: aliceblue;" class="nav-link" href="{{ url_for('about_page') }}"><i style="padding-right: 5px;" class="fa fa-circle-info"></i>About</a>
             </div>
         </div>
@@ -196,6 +197,7 @@ ABOUT_TEMPLATE = """
             </a>
             <div class="navbar-nav ms-auto">
                 <a style="color: aliceblue;" class="nav-link" href="{{ url_for('upload_page') }}"><i style="padding-right: 5px;" class="fa fa-home"></i>Home</a>
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('chat_page') }}"><i style="padding-right: 5px;" class="fa-solid fa-robot"></i>Chat</a>
                 <a style="color: aliceblue;" class="nav-link active" href="{{ url_for('about_page') }}"><i style="padding-right: 5px;" class="fa fa-circle-info"></i>About</a>
             </div>
         </div>
@@ -275,9 +277,90 @@ ABOUT_TEMPLATE = """
 </html>
 """
 
+CHAT_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat - R Function Documentation Generation Agent</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('upload_page') }}">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Pfizer_logo.svg" alt="Pfizer" style="height: 32px;" class="me-2">
+                <span class="fw-bold">R Function Documentation Generation Agent</span>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('upload_page') }}"><i style="padding-right: 5px;" class="fa fa-home"></i>Home</a>
+                <a style="color: aliceblue;" class="nav-link active" href="{{ url_for('chat_page') }}"><i style="padding-right: 5px;" class="fa-solid fa-robot"></i>Chat</a>
+                <a style="color: aliceblue;" class="nav-link" href="{{ url_for('about_page') }}"><i style="padding-right: 5px;" class="fa fa-circle-info"></i>About</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card p-4 shadow-sm">
+                    <div class="card-body">
+                        <h2 class="card-title mb-2"><i class="fa-solid fa-robot text-primary me-2"></i>Chat with Documentation Agent</h2>
+                        <p class="card-subtitle mb-4 text-muted">Ask a question about the R documentation set and get a response grounded in the indexed project context.</p>
+
+                        <form method="post" class="mb-4">
+                            <div class="mb-3">
+                                <label for="question" class="form-label fw-bold">Your Question</label>
+                                <textarea id="question" name="question" class="form-control" rows="4" placeholder="E.g., 'What does the func_spi_summary function return?'" required>{{ question or '' }}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa-solid fa-paper-plane me-2"></i>Submit Question
+                            </button>
+                        </form>
+
+                        {% if answer %}
+                        <hr class="my-4">
+                        <section>
+                            <h4 class="mb-3"><i class="fa-solid fa-comment-dots text-success me-2"></i>Agent's Response</h4>
+                            <div class="border rounded p-4 bg-light markdown-body" id="chat-response">
+                                <!-- Answer will be rendered here by script -->
+                            </div>
+                        </section>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if answer %}
+    <script>
+        const answerText = {{ answer|tojson }};
+        document.getElementById('chat-response').innerHTML = marked.parse(answerText || '<p class="text-muted">No response generated.</p>');
+    </script>
+    {% endif %}
+</body>
+</html>
+"""
+
 @app.route('/about')
 def about_page():
     return render_template_string(ABOUT_TEMPLATE)
+
+@app.route('/chat', methods=['GET', 'POST'])
+def chat_page():
+    question = ''
+    answer = None
+
+    if request.method == 'POST':
+        question = request.form.get('question', '').strip()
+        if question:
+            answer = chat_with_docs(question)
+
+    return render_template_string(CHAT_TEMPLATE, question=question, answer=answer)
 
 @app.route('/download/<path:filename>')
 def download_file(filename):
