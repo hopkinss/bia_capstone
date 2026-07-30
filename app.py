@@ -187,6 +187,106 @@ ABOUT_TEMPLATE = """
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .architecture-board {            
+            border-radius: 1rem;            
+            padding: 2rem;
+            background: transparent;
+            color: #343a40;
+        }
+        .architecture-kicker {            
+            color: #38bdf8;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .architecture-title {
+            color: #212529;
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 0.75rem;
+        }
+        .architecture-subtitle {            
+            color: #cbd5e1;
+            font-size: 1rem;
+            max-width: 52rem;
+        }
+        .stage-grid {
+            display: grid;
+            gap: 1rem;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(220px, 1fr);
+            overflow-x: auto;
+            margin-top: 1.75rem;
+            padding-bottom: 1rem;
+        }
+        .stage-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.9rem;
+            padding: 1.25rem;
+        }
+        .stage-label {
+            color: #0d6efd;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .stage-card h6 {            
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+        }
+        .stage-card p {
+            color: #6c757d;
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+        .stage-meta {
+            color: #facc15;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .pipeline-flow {
+            margin-top: 1.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .pipeline-label {
+            color: #0d6efd;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.9rem;
+        }
+        .flow-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .flow-pill {
+            background: #e7f1ff;
+            border: 1px solid #b6d4fe;
+            border-radius: 999px;
+            color: #0a58ca;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.55rem 0.9rem;
+        }
+        .cloud-badge {
+            color: #93c5fd;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-top: 1rem;
+            text-transform: uppercase;
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
@@ -211,16 +311,55 @@ ABOUT_TEMPLATE = """
                 <h3><i class="fa-solid fa-gears me-2"></i>Application Design</h3>
                 <p>The <strong>R Function Documentation Generation Agent</strong> is designed to bridge the gap between complex R source code and high-quality, standardized technical documentation. By automating the extraction of function logic and translating it into structured formats, we reduce the burden on developers while improving codebase maintainability.</p>
                 
-                <div class="row mt-4">
-                    <div class="col-md-6">
+                <div class="mt-4">
+                    <div class="col-12">
                         <h5>Workflow</h5>
-                        <ul class="text-muted">
-                            <li><strong>Source Ingestion:</strong> R files are uploaded and stored securely in Google Cloud Storage.</li>
-                            <li><strong>AI Documentation:</strong> Gemini 2.5 Flash analyzes the code to generate Description, Parameters, Return Values, and Examples.</li>
-                            <li><strong>RAG Integration:</strong> Optional Vector Search allows the agent to retrieve and mimic existing organizational documentation styles.</li>
-                        </ul>
+                        <div class="architecture-board mt-3">
+                            <div class="architecture-kicker">System Architecture</div>
+                            <div class="architecture-title">End-to-End Architecture</div>
+                            <p class="architecture-subtitle mb-0 text-muted">Six interlocking stages power the pipeline from raw .Rd files to grounded AI answers, followed by retrieval-augmented Q&A over the generated documentation.</p>
+
+                            <div class="stage-grid">
+                                <article class="stage-card">
+                                    <div class="stage-label">Stage 01</div>
+                                    <h6>Doc Ingestion</h6>
+                                    <p>R package .Rd files are parsed, cleaned, and structured by a Python pipeline that strips LaTeX markup and extracts metadata.</p>
+                                    <div class="stage-meta">.Rd to Structured JSON</div>
+                                </article>
+                                <article class="stage-card">
+                                    <div class="stage-label">Stage 02</div>
+                                    <h6>QMD Generation</h6>
+                                    <p>Gemini LLM rewrites raw docs into rich Quarto Markdown with prose, parameter details, and runnable code examples.</p>
+                                    <div class="stage-meta">Gemini 1.5 Pro</div>
+                                </article>
+                                <article class="stage-card">
+                                    <div class="stage-label">Stage 03</div>
+                                    <h6>Embedding Creation</h6>
+                                    <p>text-embedding-004 encodes QMD chunks into dense semantic vectors that capture R function meaning.</p>
+                                    <div class="stage-meta">768-dim vectors</div>
+                                </article>
+                                <article class="stage-card">
+                                    <div class="stage-label">Stage 04</div>
+                                    <h6>GCS Storage</h6>
+                                    <p>Embeddings and rich metadata, including package name, function, arguments, and source URL, are stored in Google Cloud Storage.</p>
+                                    <div class="stage-meta">Google Cloud Storage</div>
+                                </article>
+                                <article class="stage-card">
+                                    <div class="stage-label">Stage 05</div>
+                                    <h6>Matching Engine</h6>
+                                    <p>Tree-AH approximate nearest-neighbor indexing is built and deployed on Vertex AI for fast similarity retrieval across documentation chunks.</p>
+                                    <div class="stage-meta">Vertex AI and Tree-AH</div>
+                                </article>
+                                <article class="stage-card">
+                                    <div class="stage-label">Stage 06</div>
+                                    <h6>RAG Q&amp;A</h6>
+                                    <p>User queries retrieve top-K neighbors, and Gemini synthesizes grounded answers backed by real R documentation.</p>
+                                    <div class="stage-meta">Grounded and No Hallucination</div>
+                                </article>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 mt-4">
                         <h5>Technologies</h5>
                         <ul class="text-muted">
                             <li><strong>AI Engine:</strong> Vertex AI (Gemini 2.5 Flash)</li>
@@ -285,7 +424,7 @@ CHAT_TEMPLATE = """
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
@@ -303,43 +442,34 @@ CHAT_TEMPLATE = """
         </div>
     </nav>
 
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="card p-4 shadow-sm">
-                    <div class="card-body">
-                        <h2 class="card-title mb-2"><i class="fa-solid fa-robot text-primary me-2"></i>Chat with Documentation Agent</h2>
-                        <p class="card-subtitle mb-4 text-muted">Ask a question about the R documentation set and get a response grounded in the indexed project context.</p>
+    <div class="container">
+        <div class="card p-5 shadow-sm">
+            <h1 class="mb-4"><i class="fa-solid fa-robot text-primary me-2"></i>Chat</h1>
+            <p class="text-muted mb-4">Ask a question about the R documentation set and get a response grounded in the indexed project context.</p>
 
-                        <form method="post" class="mb-4">
-                            <div class="mb-3">
-                                <label for="question" class="form-label fw-bold">Your Question</label>
-                                <textarea id="question" name="question" class="form-control" rows="4" placeholder="E.g., 'What does the func_spi_summary function return?'" required>{{ question or '' }}</textarea>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fa-solid fa-paper-plane me-2"></i>Submit Question
-                            </button>
-                        </form>
-
-                        {% if answer %}
-                        <hr class="my-4">
-                        <section>
-                            <h4 class="mb-3"><i class="fa-solid fa-comment-dots text-success me-2"></i>Agent's Response</h4>
-                            <div class="border rounded p-4 bg-light markdown-body" id="chat-response">
-                                <!-- Answer will be rendered here by script -->
-                            </div>
-                        </section>
-                        {% endif %}
-                    </div>
+            <form method="post" class="mb-4">
+                <div class="mb-3">
+                    <label for="question" class="form-label">Question</label>
+                    <textarea id="question" name="question" class="form-control" rows="5" placeholder="Ask about an R function, parameter, output, or documentation pattern..." required>{{ question or '' }}</textarea>
                 </div>
-            </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane me-2"></i>Send
+                </button>
+            </form>
+
+            {% if answer %}
+            <section>
+                <h3 class="mb-3"><i class="fa-solid fa-comments me-2"></i>Response</h3>
+                <div class="border rounded p-4 bg-light markdown-body" id="chat-response"></div>
+            </section>
+            {% endif %}
         </div>
     </div>
 
     {% if answer %}
     <script>
         const answerText = {{ answer|tojson }};
-        document.getElementById('chat-response').innerHTML = marked.parse(answerText || '<p class="text-muted">No response generated.</p>');
+        document.getElementById('chat-response').innerHTML = marked.parse(answerText);
     </script>
     {% endif %}
 </body>
