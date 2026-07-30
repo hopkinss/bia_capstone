@@ -17,7 +17,7 @@ app = Flask(__name__)
 vertexai.init(project=settings.gcp_project_id, location=settings.gcp_location)
 aiplatform.init(project=settings.gcp_project_id, location=settings.gcp_location)
 
-HTML_TEMPLATE = """
+HTML_TEMPLATE = r"""
 <!DOCTYPE html>
 <html>
 <head>

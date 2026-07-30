@@ -238,9 +238,4 @@ if __name__ == "__main__":
     vertexai.init(project=settings.gcp_project_id, location=settings.gcp_location)
     aiplatform.init(project=settings.gcp_project_id, location=settings.gcp_location)
 
-    # Example: adjust these to match your actual blob paths in GCS
-    # This reflects the scenario where "my_new_function.R" comes from user inputs.
-    # run_pipeline_for_new_r(
-    #     r_blob_name="src_files/my_new_function.R",
-    #     test_blob_name="src_files/my_new_function_test.R",
-    # )
+ 
