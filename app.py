@@ -14,6 +14,7 @@ from main import (
 app = Flask(__name__)
 
 # Initialize Vertex AI with Quota Project for local ADC
+os.environ["GOOGLE_CLOUD_QUOTA_PROJECT"] = settings.gcp_project_id
 vertexai.init(project=settings.gcp_project_id, location=settings.gcp_location)
 aiplatform.init(project=settings.gcp_project_id, location=settings.gcp_location)
 
@@ -67,7 +68,7 @@ HTML_TEMPLATE = r"""
                     <input type="file" name="r_file" class="form-control" accept=".R" required>
                 </div>
                 <div class="mb-3 form-check">
-                    <input type="checkbox" name="run_indexing" class="form-check-input" id="indexCheck">
+                    <input type="checkbox" disabled name="run_indexing" class="form-check-input" id="indexCheck">
                     <label class="form-check-label" for="indexCheck">Update Vector Search Index</label>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">
